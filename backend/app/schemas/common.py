@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -587,6 +587,7 @@ class ChatConversationRead(SchemaModel):
 
 
 class FundingRecordBase(SchemaModel):
+    treasury: Literal["alumni", "students"] | None = None
     university_id: Optional[int] = None
     program_id: Optional[int] = None
     source_name: str
@@ -608,6 +609,7 @@ class FundingRecordCreate(FundingRecordBase):
 
 
 class FundingRecordPatch(SchemaModel):
+    treasury: Literal["alumni", "students"] | None = None
     university_id: Optional[int] = None
     program_id: Optional[int] = None
     source_name: Optional[str] = None
@@ -626,6 +628,8 @@ class FundingRecordPatch(SchemaModel):
 
 class FundingRecordRead(FundingRecordBase):
     id: int
+    receipt_number: str
+    transfer_id: str | None = None
     university_name: Optional[str] = None
     program_name: Optional[str] = None
     recorded_by: Optional[int] = None

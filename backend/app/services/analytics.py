@@ -58,7 +58,7 @@ def dashboard_overview(db: Session, university_ids: set[int] | None = None):
     programs = _scoped_program_query(db, university_ids).all()
     members = _scoped_query(db.query(Member), Member, university_ids).all()
     updates_query = _scoped_query(db.query(ProgramUpdate), ProgramUpdate, university_ids)
-    funding = _scoped_query(db.query(FundingRecord), FundingRecord, university_ids).all()
+    funding = _scoped_query(db.query(FundingRecord).filter(FundingRecord.transfer_id.is_(None)), FundingRecord, university_ids).all()
     income_total = sum(item.amount for item in funding if _funding_direction(item) != "outflow")
     expense_total = sum(item.amount for item in funding if _funding_direction(item) == "outflow")
     now = datetime.utcnow()
@@ -147,7 +147,7 @@ def program_performance(db: Session, university_ids: set[int] | None = None):
 
 
 def funding_breakdown(db: Session, university_ids: set[int] | None = None):
-    funding = _scoped_query(db.query(FundingRecord), FundingRecord, university_ids).all()
+    funding = _scoped_query(db.query(FundingRecord).filter(FundingRecord.transfer_id.is_(None)), FundingRecord, university_ids).all()
 
     income_total = sum(item.amount for item in funding if _funding_direction(item) != "outflow")
     expense_total = sum(item.amount for item in funding if _funding_direction(item) == "outflow")

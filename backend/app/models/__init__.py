@@ -8,6 +8,7 @@ from .academic_program import AcademicProgram
 from .member import Member, MembershipStatusHistory
 from .report import ReportTemplate, UploadedReport, ParsedReportRow
 from .audit import AuditLog
+from .receipt import Receipt
 from .communications import (
     BroadcastInvite,
     ChatMessage,
@@ -33,6 +34,7 @@ __all__ = [
     "UploadedReport",
     "ParsedReportRow",
     "AuditLog",
+    "Receipt",
     "ProgramBroadcast",
     "BroadcastInvite",
     "ChatThread",

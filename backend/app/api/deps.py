@@ -16,6 +16,7 @@ CHAPTER_ROLES = ["super_admin", "student_admin", "secretary", "program_manager",
 PROGRAM_ROLES = ["super_admin", "student_admin", "secretary", "program_manager", "committee_member", "executive", "director", "alumni_admin"]
 FUNDING_ROLES = ["super_admin", "student_admin", "alumni_admin", "finance_officer", "students_finance", "executive", "director"]
 FUNDING_WRITE_ROLES = ["super_admin", "finance_officer", "students_finance", "executive"]
+FUNDING_RECEIPT_SHARE_ROLES = [*FUNDING_WRITE_ROLES, "student_admin", "alumni_admin"]
 GENERAL_NETWORK_ROLES = [*CHAPTER_ROLES, "general_user"]
 GENERAL_USER_ROLES = ["general_user"]
 GLOBAL_VISIBILITY_ROLES = ["super_admin", "executive", "director"]

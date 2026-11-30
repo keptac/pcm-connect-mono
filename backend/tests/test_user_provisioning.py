@@ -673,7 +673,11 @@ def test_super_admin_role_is_exempt_from_tenure_maintenance(db_session: Session)
     assert super_admin.tenure_ends_on is None
 
 
-def test_update_user_can_extend_tenure_and_reactivate_account(db_session: Session):
+def test_update_user_can_extend_tenure_and_reactivate_account(db_session: Session, monkeypatch: pytest.MonkeyPatch):
+    now = datetime(2026, 1, 15, 8, 0, 0)
+    monkeypatch.setattr("app.services.user_lifecycle.utcnow", lambda: now)
+    monkeypatch.setattr("app.api.routes.users.utcnow", lambda: now)
+
     provisioner = User(
         email="super-admin@example.com",
         name="Super Admin",

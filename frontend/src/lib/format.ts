@@ -13,6 +13,15 @@ export function formatCurrency(amount?: number | null, currency = "USD") {
   }).format(amount ?? 0);
 }
 
+const treasuryAmountFormat = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+export function formatTreasuryAmount(amount: number, currency = "USD") {
+  return `${currency || "USD"} ${treasuryAmountFormat.format(amount)}`;
+}
+
 export function formatCompactCurrency(amount?: number | null, currency = "USD") {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

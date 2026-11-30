@@ -1,7 +1,7 @@
-from datetime import date, datetime
+from datetime import datetime
 
-from sqlalchemy import Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import relationship
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import deferred, relationship
 
 from ..db.base import Base
 
@@ -23,6 +23,17 @@ class ReportingPeriod(Base):
 
 class FundingRecord(Base):
     __tablename__ = "funding_records"
+    __table_args__ = (
+        UniqueConstraint("legacy_receipt_id", name="uq_funding_legacy_receipt"),
+        CheckConstraint("treasury IN ('alumni', 'students')", name="ck_funding_treasury"),
+        CheckConstraint(
+            "transfer_id IS NULL OR (university_id IS NOT NULL AND treasury IS NOT NULL "
+            "AND flow_direction IS NOT NULL AND ((treasury = 'alumni' AND flow_direction = 'outflow') "
+            "OR (treasury = 'students' AND flow_direction = 'inflow')))",
+            name="ck_funding_transfer_side",
+        ),
+        UniqueConstraint("transfer_id", "flow_direction", name="uq_funding_transfer_side"),
+    )
 
     id = Column(Integer, primary_key=True)
     university_id = Column(Integer, ForeignKey("universities.id"), nullable=True)
@@ -42,6 +53,12 @@ class FundingRecord(Base):
     recorded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+    treasury = Column(String(16))
+    transfer_id = Column(String(36))
+    receipt_share_key = deferred(Column(String(43)))
+    legacy_receipt_id = Column(Integer, ForeignKey("receipts.id", name="fk_funding_legacy_receipt"))
+
+    legacy_receipt = relationship("Receipt")
     university = relationship("University", back_populates="funding_records")
     program = relationship("Program", back_populates="funding_records")
 

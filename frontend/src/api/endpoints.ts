@@ -208,11 +208,56 @@ export const reportingPeriodsApi = {
   delete: (id: number) => api.delete(`/reporting-periods/${id}`).then((res) => res.data)
 };
 
+export type FundingRecord = {
+  id: number;
+  receipt_number: string;
+  treasury: "alumni" | "students" | null;
+  transfer_id: string | null;
+  university_id: number | null;
+  university_name: string;
+  program_id: number | null;
+  program_name: string | null;
+  source_name: string;
+  entry_type: string;
+  flow_direction: string;
+  receipt_category: string;
+  category_detail: string | null;
+  reporting_window: string;
+  amount: number;
+  currency: string;
+  transaction_date: string;
+  channel: string | null;
+  designation: string | null;
+  notes: string | null;
+};
+
+type FundingTransferPayment = {
+  amount: string;
+  currency: string;
+  transaction_date: string;
+  reporting_window: string;
+  channel: string | null;
+  designation: string | null;
+  notes: string | null;
+};
+
 export const fundingApi = {
-  list: (scope?: number | ScopeParams | null) => api.get("/funding", scopedParams(scope)).then((res) => res.data),
+  createTransfer: (payload: FundingTransferPayment & { transfer_id: string; university_id: number }) =>
+    api.post<FundingRecord[]>("/funding/transfers", payload).then((res) => res.data),
+  updateTransfer: (id: string, payload: FundingTransferPayment) =>
+    api.put<FundingRecord[]>(`/funding/transfers/${id}`, payload).then((res) => res.data),
+  deleteTransfer: (id: string) => api.delete(`/funding/transfers/${id}`).then((res) => res.data),
+  list: (scope?: number | ScopeParams | null) => api.get<FundingRecord[]>("/funding", scopedParams(scope)).then((res) => res.data),
   create: (payload: any) => api.post("/funding", payload).then((res) => res.data),
   update: (id: number, payload: any) => api.patch(`/funding/${id}`, payload).then((res) => res.data),
-  delete: (id: number) => api.delete(`/funding/${id}`).then((res) => res.data)
+  delete: (id: number) => api.delete(`/funding/${id}`).then((res) => res.data),
+  downloadReceipt: (id: number) =>
+    api.get<Blob>(`/funding/${id}/receipt/pdf`, { responseType: "blob" }).then((res) => res.data),
+  shareReceipt: async (id: number) => {
+    const { data } = await api.post<{ token: string }>(`/funding/${id}/receipt/share`);
+    const path = api.getUri({ url: `/funding/receipts/shared/${id}/${encodeURIComponent(data.token)}` });
+    return new URL(path, window.location.origin).href;
+  }
 };
 
 export const reportsApi = {

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from .api.routes import academic_programs, admin, analytics, auth, broadcasts, conferences, events, funding, mandatory_programs, marketplace, members, messages, program_updates, programs, reporting_periods, reports, unions, universities, users
+from .api.routes import academic_programs, admin, analytics, auth, broadcasts, conferences, events, funding, mandatory_programs, marketplace, members, messages, program_updates, programs, receipts, reporting_periods, reports, unions, universities, users
 from .core.config import settings
 from .startup import init as init_data
 
@@ -37,6 +37,7 @@ app.include_router(mandatory_programs.router)
 app.include_router(reporting_periods.router)
 app.include_router(program_updates.router)
 app.include_router(funding.router)
+app.include_router(receipts.router)
 app.include_router(reports.router)
 app.include_router(analytics.router)
 app.include_router(admin.router)

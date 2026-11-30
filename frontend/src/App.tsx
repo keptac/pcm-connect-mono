@@ -55,6 +55,7 @@ export default function App() {
         <Route path="help/privacy" element={<SupportInfoPage variant="privacy" />} />
         <Route path="reports" element={<Navigate to="/updates" replace />} />
         <Route path="funding" element={<FundingPage />} />
+        <Route path="receipts" element={<Navigate to="/funding" replace />} />
         <Route path="universities" element={<UniversitiesPage />} />
         <Route path="team" element={<UsersPage />} />
         <Route path="admin" element={<AdminPage />} />

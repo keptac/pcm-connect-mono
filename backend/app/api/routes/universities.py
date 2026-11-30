@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import false
 
 from ...db.session import get_db
-from ...models import BroadcastInvite, Conference, Member, University, UploadedReport, User
+from ...models import BroadcastInvite, Conference, Member, Receipt, University, UploadedReport, User
 from ...schemas import UniversityCreate, UniversityRead, UniversityUpdate
 from ...services.audit_log import log_action
 from ..deps import ADMIN_ROLES, CHAPTER_ROLES, GENERAL_NETWORK_ROLES, require_role, resolve_university_scope, resolve_visible_university_ids
@@ -130,6 +130,7 @@ def delete_university(
     dependency_counts = {
         "members": db.query(Member).filter(Member.university_id == university_id).count(),
         "users": db.query(User).filter(User.university_id == university_id).count(),
+        "receipts": db.query(Receipt).filter(Receipt.university_id == university_id).count(),
         "reports": db.query(UploadedReport).filter(UploadedReport.university_id == university_id).count(),
         "broadcast invites": db.query(BroadcastInvite).filter(BroadcastInvite.university_id == university_id).count(),
     }
