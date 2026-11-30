@@ -1377,72 +1377,16 @@ def _backfill_generic_data(db: Session, admin: User) -> None:
     db.commit()
 
 
-def _ensure_marketplace_demo_listings(db: Session, owner: User) -> None:
-    def _retire_legacy_demo_users() -> None:
-        retired_user_ids: list[int] = []
-        for legacy_email in LEGACY_MARKETPLACE_DEMO_EMAILS:
-            user = db.query(User).filter(User.email == legacy_email).first()
-            if not user:
-                continue
-            retired_user_ids.append(user.id)
-            db.query(MarketplaceListing).filter(MarketplaceListing.user_id == user.id).update(
-                {MarketplaceListing.user_id: owner.id},
-                synchronize_session=False,
-            )
-            db.delete(user)
-        if retired_user_ids:
-            db.flush()
-
-    universities = db.query(University).order_by(University.name.asc()).limit(5).all()
-    if not universities:
-        return
-
-    _retire_legacy_demo_users()
-
-    listing_specs = [
-        {
-            "title": "Event catering and refreshment packs",
-            "listing_type": "offer",
-            "category": "Food and hospitality",
-            "price_text": "Per head / package pricing",
-            "status": "active",
-            "description": "Catering support for seminars, reporting workshops, prayer retreats, and alumni networking gatherings.",
-            "university_index": 4,
-        },
-    ]
-
-    for spec in listing_specs:
-        university = universities[min(spec["university_index"], len(universities) - 1)]
-        listing = (
-            db.query(MarketplaceListing)
-            .filter(
-                MarketplaceListing.title == spec["title"],
-            )
-            .first()
+def _retire_legacy_marketplace_demo_users(db: Session, owner: User) -> None:
+    users = db.query(User).filter(User.email.in_(LEGACY_MARKETPLACE_DEMO_EMAILS)).all()
+    for user in users:
+        db.query(MarketplaceListing).filter(MarketplaceListing.user_id == user.id).update(
+            {MarketplaceListing.user_id: owner.id},
+            synchronize_session=False,
         )
-        if not listing:
-            listing = MarketplaceListing(
-                user_id=owner.id,
-                university_id=university.id,
-                listing_type=spec["listing_type"],
-                title=spec["title"],
-                description=spec["description"],
-                category=spec["category"],
-                price_text=spec["price_text"],
-                status=spec["status"],
-            )
-            db.add(listing)
-            continue
-
-        if listing.user_id != owner.id:
-            listing.user_id = owner.id
-        if not listing.university_id:
-            listing.university_id = university.id
-        for field in ["listing_type", "description", "category", "price_text", "status"]:
-            if getattr(listing, field) in (None, ""):
-                setattr(listing, field, spec[field])
-
-    db.commit()
+        db.delete(user)
+    if users:
+        db.commit()
 
 
 def seed_data(db: Session):
@@ -1508,9 +1452,8 @@ def seed_data(db: Session):
     _set_exact_user_roles(db, recovery_account, ["service_recovery"])
 
     # Startup seeding should provide institution/reference data without
-    # creating demo campus users or operational ministry records beyond
-    # a lightweight marketplace fixture set for UI testing.
+    # creating demo campus users, marketplace listings, or operational ministry records.
     _ensure_academic_institutions(db)
     _ensure_reporting_periods(db, admin)
     _ensure_mandatory_programs(db, admin)
-    _ensure_marketplace_demo_listings(db, admin)
+    _retire_legacy_marketplace_demo_users(db, admin)

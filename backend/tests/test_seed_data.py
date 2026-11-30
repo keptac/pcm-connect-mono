@@ -32,7 +32,7 @@ from app.models import (
 )
 
 
-def test_seed_data_bootstraps_reference_catalog_and_marketplace_fixtures():
+def test_seed_data_bootstraps_reference_catalog_without_marketplace_fixtures():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
 
@@ -64,8 +64,7 @@ def test_seed_data_bootstraps_reference_catalog_and_marketplace_fixtures():
         assert db.query(FundingRecord).count() == 0
         assert db.query(CampusEvent).count() == 0
         assert db.query(ProgramBroadcast).count() == 0
-        assert db.query(MarketplaceListing).count() > 0
-        assert len({listing.user_id for listing in db.query(MarketplaceListing).all()}) == 1
+        assert db.query(MarketplaceListing).count() == 0
         assert {
             "Zimbabwe Central Union Conference",
             "Zimbabwe East Union Conference",

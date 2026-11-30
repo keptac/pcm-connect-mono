@@ -13,6 +13,11 @@ import { useUniversityScope } from "../lib/universityScope";
 
 const inflowCategories = ["Donation", "Zunde", "Offering", "Subscriptions", "Other"];
 const outflowCategories = ["Programme Delivery", "Transport", "Administration", "Welfare", "Events", "Other"];
+const paymentChannels = [
+  "Cash", "Bank transfer", "Bank deposit", "Mobile money", "Card",
+  "Cheque", "Direct debit", "Online payment", "Internal transfer"
+];
+const CUSTOM_CHANNEL = "other";
 const treasuryNames = { alumni: "Alumni", students: "Student Association" };
 const HQ_SCOPE = "hq";
 const CATEGORY_PAIR_WIDTH = 124;
@@ -42,9 +47,16 @@ function buildInitialForm(defaultUniversityId?: number | null, canUseHq = false,
     currency: "USD",
     transaction_date: "",
     channel: "",
+    customChannel: false,
     designation: "",
     notes: ""
   };
+}
+
+function paymentChannelOption(channel: string) {
+  const normalized = channel.trim().toLowerCase().replace(/[_-]+/g, " ");
+  if (normalized === "internal") return "Internal transfer";
+  return paymentChannels.find((option) => option.toLowerCase() === normalized) || "";
 }
 
 function normalizeDirection(entry: any) {
@@ -328,6 +340,7 @@ export default function FundingPage() {
       currency: entry.currency || "USD",
       transaction_date: entry.transaction_date || "",
       channel: entry.channel || "",
+      customChannel: Boolean(entry.channel?.trim() && !paymentChannelOption(entry.channel)),
       designation: entry.designation || "",
       notes: entry.notes || ""
     });
@@ -460,15 +473,13 @@ export default function FundingPage() {
         </Panel>
 
         <Panel className="min-w-0 space-y-5">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Cash movement</p>
-            </div>
-            <div className="flex gap-2">
-              <button className={periodMode === "weekly" ? "primary-button" : "secondary-button"} type="button" onClick={() => setPeriodMode("weekly")}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="eyebrow">Cash movement</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Cash movement period">
+              <button className={`${periodMode === "weekly" ? "primary-button" : "secondary-button"} !px-3 !py-2 text-sm`} type="button" aria-pressed={periodMode === "weekly"} onClick={() => setPeriodMode("weekly")}>
                 Weekly
               </button>
-              <button className={periodMode === "monthly" ? "primary-button" : "secondary-button"} type="button" onClick={() => setPeriodMode("monthly")}>
+              <button className={`${periodMode === "monthly" ? "primary-button" : "secondary-button"} !px-3 !py-2 text-sm`} type="button" aria-pressed={periodMode === "monthly"} onClick={() => setPeriodMode("monthly")}>
                 Monthly
               </button>
             </div>
@@ -690,7 +701,7 @@ export default function FundingPage() {
                 currency: form.currency,
                 transaction_date: form.transaction_date,
                 reporting_window: form.reporting_window,
-                channel: form.channel || null,
+                channel: form.customChannel ? form.channel.trim() || null : form.channel || null,
                 designation: form.designation || null,
                 notes: form.notes || null
               };
@@ -876,8 +887,32 @@ export default function FundingPage() {
 
               <label className="field-shell">
                 <span className="field-label">Channel</span>
-                <input className="field-input" value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value })} placeholder="cash, bank transfer, mobile money..." />
+                <select
+                  className="field-input"
+                  value={form.customChannel ? CUSTOM_CHANNEL : paymentChannelOption(form.channel)}
+                  onChange={(event) => {
+                    const channel = event.target.value;
+                    setForm({ ...form, channel: channel === CUSTOM_CHANNEL ? "" : channel, customChannel: channel === CUSTOM_CHANNEL });
+                  }}
+                >
+                  <option value="">Select a channel</option>
+                  {paymentChannels.map((channel) => <option key={channel}>{channel}</option>)}
+                  <option value={CUSTOM_CHANNEL}>Other</option>
+                </select>
               </label>
+              {form.customChannel && (
+                <label className="field-shell">
+                  <span className="field-label">Specify channel</span>
+                  <input
+                    className="field-input"
+                    value={form.channel}
+                    onChange={(event) => setForm({ ...form, channel: event.target.value })}
+                    pattern=".*\S.*"
+                    title="Enter a payment channel"
+                    required
+                  />
+                </label>
+              )}
 
               <label className="field-shell">
                 <span className="field-label">Notes</span>
